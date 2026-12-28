@@ -9,6 +9,7 @@ type StoreQueryParams = {
   category?: string;
   search?: string;
   filter?: {
+    name?: string;
     category__slug?: string;
     district_id?: string;
     [key: string]: string | number | undefined;
@@ -17,18 +18,17 @@ type StoreQueryParams = {
 };
 
 /**
- * Mengambil daftar produk dengan paginasi dan filter.
- */
-
-
-
-/**
- * Mengambil daftar produk dengan paginasi dan filter.
+ * Mengambil daftar toko dengan paginasi dan filter.
  */
 export const getStores = (params: StoreQueryParams): Promise<PaginatedApiResponse<Store>> => {
-  params = {
-    ...params,
-  }
+  const { search, ...otherParams } = params;
+  const apiParams: StoreQueryParams = {
+    ...otherParams,
+    filter: {
+      ...otherParams.filter,
+      ...(search ? { name: otherParams.filter?.name ?? search } : {}),
+    },
+  };
 
 
   /**
@@ -64,7 +64,7 @@ export const getStores = (params: StoreQueryParams): Promise<PaginatedApiRespons
   };
 
   // Membuat query string dari objek params
-  const query = buildQueryString(params);
+  const query = buildQueryString(apiParams);
   return apiClient<PaginatedApiResponse<Store>>(`/stores?${query}`);
 };
 

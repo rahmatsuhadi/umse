@@ -8,6 +8,7 @@ type StoresQueryParams = {
   per_page?: number;
   search?: string;
   filter?: {
+    name?: string;
     category__slug?: string;
     district_id?: string;
     [key: string]: string | number | undefined;
