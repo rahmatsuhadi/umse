@@ -399,18 +399,18 @@ export default function AddressMapModalContent({
   };
 
   return (
-    <div className="flex flex-col h-full max-h-[88vh] bg-white text-slate-800">
+    <div className="flex flex-col h-full max-h-[90dvh] sm:max-h-[88vh] overflow-y-auto bg-white text-slate-800">
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3.5 border-b border-orange-100/80 bg-gradient-to-r from-orange-50/50 via-white to-orange-50/30">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600">
+      <div className="flex items-center justify-between gap-2 px-3.5 py-3 sm:px-5 sm:py-3.5 border-b border-orange-100/80 bg-gradient-to-r from-orange-50/50 via-white to-orange-50/30 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-orange-600 shrink-0">
             <MapPin size={18} />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-bold text-sm text-slate-900 leading-tight">
               Pilih Titik Koordinat Alamat
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-slate-500 leading-snug">
               Geser pin atau klik peta untuk menentukan titik pengiriman yang akurat
             </p>
           </div>
@@ -418,16 +418,16 @@ export default function AddressMapModalContent({
         <button
           onClick={onClose}
           type="button"
-          className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition"
+          className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400 hover:text-slate-600 transition shrink-0"
         >
           <X size={18} />
         </button>
       </div>
 
       {/* Search & Actions Bar */}
-      <div className="p-3.5 border-b border-slate-100 space-y-2 bg-slate-50/60">
+      <div className="p-3 sm:p-3.5 border-b border-slate-100 space-y-2 bg-slate-50/60 shrink-0">
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <Search
               size={15}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -450,7 +450,7 @@ export default function AddressMapModalContent({
             type="button"
             onClick={() => executeSearch(searchQuery, false)}
             disabled={isSearching || !searchQuery.trim()}
-            className="h-9 px-3.5 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm"
+            className="h-9 px-3 sm:px-3.5 rounded-lg bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white text-xs font-semibold flex items-center gap-1.5 transition shadow-sm shrink-0"
           >
             {isSearching ? (
               <Loader2 size={13} className="animate-spin" />
@@ -490,7 +490,7 @@ export default function AddressMapModalContent({
           </button>
 
           {statusMessage && (
-            <span className="text-[11px] text-orange-600 font-medium animate-pulse ml-auto">
+            <span className="text-[11px] text-orange-600 font-medium animate-pulse w-full sm:w-auto sm:ml-auto">
               {statusMessage}
             </span>
           )}
@@ -498,18 +498,18 @@ export default function AddressMapModalContent({
       </div>
 
       {/* Map Area */}
-      <div className="relative flex-1 min-h-[340px] md:min-h-[400px] w-full bg-slate-100">
+      <div className="relative flex-1 min-h-[220px] sm:min-h-[340px] md:min-h-[400px] w-full bg-slate-100">
         <div ref={mapContainerRef} className="absolute inset-0 w-full h-full z-10" />
 
         {/* Overlay tip */}
-        <div className="absolute top-2.5 left-2.5 z-20 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-md shadow-xs border border-slate-200/70 text-[11px] text-slate-600 flex items-center gap-1.5 pointer-events-none">
-          <div className="w-2 h-2 rounded-full bg-orange-500 animate-ping" />
-          <span>Klik atau geser pin untuk mengubah koordinat</span>
+        <div className="absolute top-2.5 right-2.5 max-w-[calc(100%-3.75rem)] z-20 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-md shadow-xs border border-slate-200/70 text-[11px] text-slate-600 flex items-center gap-1.5 pointer-events-none">
+          <div className="w-2 h-2 rounded-full bg-orange-500 animate-ping shrink-0" />
+          <span className="leading-tight">Klik atau geser pin untuk mengubah koordinat</span>
         </div>
       </div>
 
       {/* Footer Info & Confirmation */}
-      <div className="p-4 border-t border-slate-100 bg-white space-y-3">
+      <div className="p-3 sm:p-4 border-t border-slate-100 bg-white space-y-2.5 sm:space-y-3 shrink-0">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-orange-50/60 border border-orange-100">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 min-w-0">
@@ -535,21 +535,21 @@ export default function AddressMapModalContent({
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5">
+        <div className="flex items-center justify-end gap-2 sm:gap-2.5">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+            className="px-3.5 sm:px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition shrink-0"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className="px-5 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-xs font-bold text-white transition flex items-center gap-1.5 shadow-sm"
+            className="flex-1 sm:flex-none justify-center px-4 sm:px-5 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-xs font-bold text-white transition flex items-center gap-1.5 shadow-sm"
           >
-            <Check size={14} />
-            Gunakan Titik Lokasi Ini
+            <Check size={14} className="shrink-0" />
+            <span>Gunakan Titik Lokasi Ini</span>
           </button>
         </div>
       </div>

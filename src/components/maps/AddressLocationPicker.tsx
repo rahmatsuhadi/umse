@@ -173,7 +173,7 @@ export function AddressLocationPicker({
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           showCloseButton={false}
-          className="max-w-2xl w-[94vw] p-0 overflow-hidden rounded-2xl border-none shadow-2xl"
+          className="inset-0 m-auto h-fit translate-x-0 translate-y-0 max-w-2xl w-[calc(100vw-1.5rem)] sm:w-[94vw] max-h-[90dvh] p-0 overflow-hidden rounded-2xl border-none shadow-2xl"
         >
           <DialogTitle className="sr-only">Pilih Titik Lokasi Alamat</DialogTitle>
           <AddressMapModalContent
