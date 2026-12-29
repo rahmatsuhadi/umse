@@ -1,6 +1,7 @@
 import { Order, ShippingItem } from '@/types';
 import Image from 'next/image';
 import React from 'react';
+import { RefreshCw } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { formatDate } from '@/lib/format-date';
@@ -14,6 +15,8 @@ interface OrderCardProps {
   openReviewModal: (item: ShippingItem) => void;
   viewPaymentStatus?: (id: string) => void;
   onComplainOrder: (order: Order) => void;
+  onCheckPaymentStatus?: () => void;
+  isCheckingPayment?: boolean;
 }
 
 const OrderCard: React.FC<OrderCardProps> = ({
@@ -22,6 +25,8 @@ const OrderCard: React.FC<OrderCardProps> = ({
   onCompleteOrder,
   openReviewModal,
   onComplainOrder,
+  onCheckPaymentStatus,
+  isCheckingPayment = false,
 }) => {
   const totalItems = order.items?.reduce((sum, item) => sum + item.quantity, 0) || 0;
   const router = useRouter();
@@ -143,6 +148,18 @@ const OrderCard: React.FC<OrderCardProps> = ({
             >
               Detail
             </button>
+
+            {order.status === "awaiting_payment" && onCheckPaymentStatus && order.store?.nmid && (
+              <button
+                type="button"
+                disabled={isCheckingPayment}
+                onClick={onCheckPaymentStatus}
+                className="btn btn-secondary btn-sm inline-flex items-center gap-1.5 disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isCheckingPayment ? "animate-spin" : ""}`} />
+                {isCheckingPayment ? "Memeriksa..." : "Cek Status"}
+              </button>
+            )}
 
             {((order.status == "awaiting_payment" && order.payment_status == "unpaid") ||
               (isCod && order.status == "pending" && order.payment_status == "unpaid")) && (

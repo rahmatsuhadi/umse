@@ -84,6 +84,7 @@ export interface Order {
     shipping_proof_images: string[]
     qr_string?: string | null
     va_number?: string | null
+    payment_invoice_id?: string | null
     payment_expired_at?: string | null
     shipping_payment_id?: string | null
     shipping_payment_status?: string | null
@@ -95,6 +96,7 @@ export interface Order {
     is_shipping_paid?: boolean
     is_fully_paid?: boolean
     payment_bpd?: {
+        invoice_id?: string | null
         nominal?: Price
         amount?: Price
         status?: string
@@ -106,6 +108,7 @@ export interface Order {
     }
     payment_shipping?: {
         payment_id?: string | null
+        invoice_id?: string | null
         nominal?: Price
         amount?: Price
         status?: string

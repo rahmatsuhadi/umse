@@ -178,6 +178,36 @@ export const getOrderPaymentStatus = (id: string): Promise<{ status: boolean; da
   return apiClient<{ status: boolean; data: OrderPaymentStatusData }>(`/customer/orders/${id}/payment-status`);
 };
 
+export interface QrisCheckStatusPayload {
+  nmid: string;
+  terminal_label?: string;
+  amount: string;
+  invoice_id: string;
+}
+
+export interface QrisCheckStatusResponse {
+  data: {
+    nmid: string | null;
+    terminal_label: string | null;
+    amount: string | null;
+    trx_date: string | null;
+    type_qr: string | null;
+    invoice_id: string | null;
+    qr_status: 'PENDING' | 'COMPLETED' | 'EXPIRED' | string | null;
+  } | null;
+  message: string;
+  status: string;
+}
+
+export const checkQrisStatus = (
+  payload: QrisCheckStatusPayload
+): Promise<QrisCheckStatusResponse> => {
+  return apiClient<QrisCheckStatusResponse>('/qris/check-status', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+};
+
 export interface RegenerateQrisResponse {
   status: boolean;
   message: string;

@@ -1,8 +1,11 @@
 "use client"
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { useInfiniteOrders } from "@/features/order/hooks";
+import { checkQrisStatus, QrisCheckStatusPayload } from "@/features/order/api";
 import { Order, ShippingItem } from "@/types";
 import OrderStatusTab from "./OrderStatusTab";
 import OrderCard from "./OrderCard";
@@ -97,7 +100,126 @@ export default function OrderList() {
 
     const [orderToComplain, setOrderToComplain] = useState<Order | null>(null);
 
+    const queryClient = useQueryClient();
+    const [checkingOrderIds, setCheckingOrderIds] = useState<Set<string>>(new Set());
+    const checkedOrderIdsRef = useRef<Set<string>>(new Set());
 
+    const buildCheckStatusPayloads = useCallback((order: Order): QrisCheckStatusPayload[] => {
+        const nmid = order.store?.nmid?.trim();
+        if (!nmid) return [];
+
+        const payloads: QrisCheckStatusPayload[] = [];
+
+        if (!order.is_order_paid && order.payment_status !== "paid") {
+            const invoiceId =
+                order.payment_bpd?.invoice_id ||
+                order.payment_invoice_id ||
+                order.order_number;
+            const rawAmount = order.requires_shipping_payment
+                ? (order.payment_bpd?.nominal?.value ??
+                   order.subtotal?.value ??
+                   Number(order.subtotal?.amount ?? 0))
+                : (order.payment_bpd?.nominal?.value ??
+                   order.total?.value ??
+                   Number(order.total?.amount ?? 0));
+            const amount = Math.round(Number(rawAmount));
+
+            if (invoiceId && amount > 0) {
+                payloads.push({
+                    nmid,
+                    amount: String(amount),
+                    invoice_id: invoiceId,
+                });
+            }
+        }
+
+        if (
+            order.requires_shipping_payment &&
+            !order.is_shipping_paid &&
+            order.shipping_payment_status !== "paid"
+        ) {
+            const shippingInvoiceId =
+                order.payment_shipping?.invoice_id ||
+                order.payment_shipping?.payment_id ||
+                order.shipping_payment_id;
+            const rawShippingAmount =
+                order.payment_shipping?.nominal?.value ??
+                order.shipping_cost?.value ??
+                Number(order.shipping_cost?.amount ?? 0);
+            const shippingAmount = Math.round(Number(rawShippingAmount));
+
+            if (shippingInvoiceId && shippingAmount > 0) {
+                payloads.push({
+                    nmid,
+                    amount: String(shippingAmount),
+                    invoice_id: shippingInvoiceId,
+                });
+            }
+        }
+
+        return payloads;
+    }, []);
+
+    const runBatchPaymentCheck = useCallback(async (ordersToCheck: Order[], isManual = false) => {
+        const payloads = ordersToCheck.flatMap(buildCheckStatusPayloads);
+
+
+        setCheckingOrderIds((prev) => {
+            const next = new Set(prev);
+            ordersToCheck.forEach((o) => next.add(o.id));
+            return next;
+        });
+        try {
+            const results = await Promise.allSettled(
+                payloads.map((payload) => checkQrisStatus(payload))
+            );
+
+            let completedCount = 0;
+            let expiredCount = 0;
+
+            for (const result of results) {
+                if (result.status === "fulfilled") {
+                    const qrStatus = result.value?.data?.qr_status?.toUpperCase();
+                    if (qrStatus === "COMPLETED") completedCount++;
+                    if (qrStatus === "EXPIRED") expiredCount++;
+                }
+            }
+
+            if (completedCount > 0 || expiredCount > 0) {
+                await queryClient.invalidateQueries({ queryKey: ["orders"] });
+                if (completedCount > 0) {
+                    toast.success(`${completedCount} pembayaran berhasil dikonfirmasi.`);
+                }
+                if (expiredCount > 0) {
+                    toast.info(`${expiredCount} pembayaran telah kadaluarsa.`);
+                }
+            } else if (isManual) {
+                toast.info("Status pembayaran sudah diperiksa. Belum ada perubahan status.");
+            }
+        } finally {
+            setCheckingOrderIds((prev) => {
+                const next = new Set(prev);
+                ordersToCheck.forEach((o) => next.delete(o.id));
+                return next;
+            });
+        }
+    }, [buildCheckStatusPayloads, queryClient]);
+
+    useEffect(() => {
+        if (activeStatus !== "awaiting_payment") {
+            checkedOrderIdsRef.current.clear();
+            return;
+        }
+        if (isLoading || filteredOrders.length === 0) return;
+
+        const uncheckedOrders = filteredOrders.filter(
+            (order) => !checkedOrderIdsRef.current.has(order.id)
+        );
+        if (uncheckedOrders.length === 0) return;
+
+        uncheckedOrders.forEach((order) => checkedOrderIdsRef.current.add(order.id));
+        runBatchPaymentCheck(uncheckedOrders, false);
+    }, [activeStatus, isLoading, filteredOrders, runBatchPaymentCheck]);
 
     return (
         <div className="lg:col-span-3 ">
@@ -122,6 +244,12 @@ export default function OrderList() {
                             openReviewModal={(item) => setSelectedItemReview(item)}
                             viewPaymentStatus={(id) => setPaymentStatusOrderId(id)}
                             onComplainOrder={(order) => setOrderToComplain(order)}
+                            onCheckPaymentStatus={
+                                order.status === "awaiting_payment"
+                                    ? () => runBatchPaymentCheck([order], true)
+                                    : undefined
+                            }
+                            isCheckingPayment={checkingOrderIds.has(order.id)}
                             // confirmReceived={confirmReceived}
                         />
                     )) : (
