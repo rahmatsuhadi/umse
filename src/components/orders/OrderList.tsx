@@ -112,8 +112,8 @@ export default function OrderList() {
 
         if (!order.is_order_paid && order.payment_status !== "paid") {
             const invoiceId =
-                order.payment_bpd?.invoice_id ||
                 order.payment_invoice_id ||
+                order.payment_bpd?.invoice_id ||
                 order.order_number;
             const rawAmount = order.requires_shipping_payment
                 ? (order.payment_bpd?.nominal?.value ??
